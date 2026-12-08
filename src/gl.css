@@ -1,0 +1,150 @@
+/* ===== GL6 · Spielfeld und Bausteine (iPad hoch/quer, PC 1366×657 bis 1920×1080) ===== */
+:root{--gl-tinte:#1f2340;--gl-gruen:#2fb36a;--gl-gruen-hell:#e3f7ea;--gl-rot:#e8463c;--gl-rot-hell:#fde7e5;--gl-papier:#fffdf7;--gl-linie:#d9dfec}
+.gl-feld{position:relative;height:var(--feld);min-height:420px;border-radius:24px;border:3px solid var(--gl-tinte);box-shadow:0 8px 0 -2px var(--gl-tinte),0 22px 40px -20px rgba(20,30,60,.45);
+  background:linear-gradient(180deg,#dff1ff 0%,#f3fbff 46%,#eaf7e2 100%);overflow:hidden;display:flex;flex-direction:column;color:var(--gl-tinte);margin:4px 0 14px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.gl-feld::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-40px;height:110px;border-radius:50%;background:#cdeebd;z-index:0;pointer-events:none}
+.gl-feld .lp-auftrag{position:relative;left:auto;right:auto;top:auto;margin:12px 14px 0;flex:none}
+.gl-innen{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 18px 14px}
+.gl-runde{margin:0;align-self:flex-start;font:700 .85rem Fredoka,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#5b6283}
+.gl-mld{flex:none;min-height:44px;display:flex;align-items:center;gap:8px;border-radius:14px;padding:8px 14px;font:600 1.05rem/1.25 Fredoka,sans-serif;background:rgba(255,255,255,.7);color:#5b6283}
+.gl-mld:empty::before{content:"";display:block}
+.gl-mld.ok{background:var(--gl-gruen-hell);color:#127a43;border:2px solid #9ddcb6}
+.gl-mld.no{background:var(--gl-rot-hell);color:#a3251c;border:2px solid #f3b2ad}
+.gl-bild{flex:none;display:block}
+.frage{font:600 1.3rem/1.3 Fredoka,sans-serif;margin:0;color:var(--gl-tinte)}
+@keyframes gl-wackel{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px) rotate(-2deg)}40%{transform:translateX(7px) rotate(2deg)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.gl-wackel{animation:gl-wackel .45s ease}
+@keyframes gl-gut{0%{box-shadow:0 0 0 0 rgba(47,179,106,.7)}100%{box-shadow:0 0 0 18px rgba(47,179,106,0)}}
+.gl-gut{animation:gl-gut .7s ease}
+svg .gl-gut{animation:none;filter:brightness(1.15)}
+/* Karten, Kacheln, Ziele */
+.gl-karte,.gl-kachel,.gl-p,.gl-ok{cursor:grab;touch-action:none;transition:transform .15s,box-shadow .15s,opacity .15s}
+.gl-gewaehlt{outline:4px solid #ffb020;outline-offset:2px;transform:translateY(-3px) scale(1.03)}
+.gl-weg{opacity:.25}
+.gl-geist{opacity:.95;box-shadow:0 20px 30px -10px rgba(20,30,60,.5)!important;transition:none!important}
+.gl-bereit{outline:3px dashed #4a8fe6;outline-offset:3px}
+.gl-ueber{outline:4px solid #4a8fe6!important;transform:scale(1.04)}
+/* 1 Merk-Karten */
+.gl-merke{flex:1;min-height:0;display:grid;gap:14px;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));align-content:center}
+.gl-merke.n2{--n:2}.gl-merke.n3{--n:3}.gl-merke.n4{--n:4}.gl-merke.n5{--n:5}
+.gl-mk{position:relative;height:min(250px,100%);min-height:180px;border:0;background:none;padding:0;cursor:pointer;perspective:900px;font:inherit;color:inherit}
+.gl-mk>span{position:absolute;inset:0;border-radius:20px;border:3px solid var(--gl-tinte);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s cubic-bezier(.3,1.3,.5,1);box-shadow:0 6px 0 -1px var(--gl-tinte)}
+.gl-mk-v{background:#fff}.gl-mk-v b{font:400 1.35rem/1.1 "Lilita One",sans-serif;text-align:center}.gl-mk-v i{font:600 .85rem Fredoka,sans-serif;font-style:normal;color:#fff;background:var(--f);border-radius:999px;padding:3px 12px}
+.gl-mk-h{background:var(--f);color:#fff;transform:rotateY(180deg)}.gl-mk-h b{font:400 1.25rem/1.1 "Lilita One",sans-serif;text-align:center}.gl-mk-h span{font:600 1.08rem/1.3 Fredoka,sans-serif;text-align:center}
+.gl-mk.um .gl-mk-v{transform:rotateY(-180deg)}.gl-mk.um .gl-mk-h{transform:rotateY(0)}
+/* 2 Sortieren */
+.gl-stapel{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.gl-karte{display:flex;align-items:center;gap:14px;width:min(540px,100%);background:#fff;border:3px solid var(--gl-tinte);border-radius:20px;padding:12px 20px;box-shadow:0 6px 0 -1px var(--gl-tinte);font:600 1.3rem/1.25 Fredoka,sans-serif}
+.gl-tipp{font:600 .85rem Fredoka,sans-serif;color:#7b829f}
+.gl-fertig{display:flex;align-items:center;gap:12px;font:400 1.6rem "Lilita One",sans-serif;color:#127a43}
+.gl-koerbe{flex:none;display:grid;gap:14px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.gl-koerbe.n2{--n:2}.gl-koerbe.n3{--n:3}.gl-koerbe.n4{--n:4}
+.gl-korb{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:96px;border-radius:20px;border:3px solid var(--gl-tinte);background:color-mix(in srgb,var(--f) 22%,#fff);
+  box-shadow:inset 0 -10px 0 color-mix(in srgb,var(--f) 35%,#fff);cursor:pointer;padding:8px 14px;transition:transform .15s}
+.gl-korb b{font:400 1.3rem/1.1 "Lilita One",sans-serif;text-align:center}
+.gl-zahl{position:absolute;top:-12px;right:-10px;min-width:32px;height:32px;border-radius:999px;background:var(--f);color:#fff;border:3px solid var(--gl-tinte);font:700 1rem/26px Fredoka,sans-serif;text-align:center}
+/* 3 Lückentext */
+.gl-lt{flex:1;min-height:0;display:flex;align-items:center;gap:22px;background:var(--gl-papier);border:3px solid var(--gl-tinte);border-radius:20px;padding:14px 22px}
+.gl-lt-text p{font:600 1.35rem/2.3 Fredoka,sans-serif;margin:0}
+.gl-luecke{display:inline-block;min-width:130px;height:46px;vertical-align:middle;border-radius:12px;border:3px dashed #8a93a8;background:#fff;margin:0 4px;line-height:40px;text-align:center;padding:0 10px;cursor:pointer}
+.gl-luecke.voll{border:3px solid var(--gl-gruen);background:var(--gl-gruen-hell);color:#127a43;min-width:0}
+.gl-kacheln{flex:none;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:58px}
+.gl-kachel{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--gl-tinte);background:#fff;border-radius:14px;padding:8px 18px;font:700 1.2rem Fredoka,sans-serif;color:var(--gl-tinte);box-shadow:0 5px 0 -1px var(--gl-tinte);min-height:54px}
+/* 4 Kette und Kreis */
+.gl-reihe{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+.gl-glied{width:132px;height:132px;flex:none;border-radius:22px;border:3px dashed #8a93a8;background:rgba(255,255,255,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
+.gl-glied.da{border:3px solid var(--gl-tinte);background:#fff;box-shadow:0 5px 0 -1px var(--gl-tinte)}
+.gl-glied b{font:700 1.05rem/1.1 Fredoka,sans-serif;text-align:center}
+.gl-frage{font:400 2.6rem "Lilita One",sans-serif;color:#b3bacb}
+.gl-pfeil{width:30px;color:var(--gl-tinte);flex:none}.gl-pfeil svg{width:30px;height:30px}
+.gl-kreis{position:relative;flex:none;--kg:min(380px,calc(var(--feld) - 150px));width:var(--kg);height:var(--kg);align-self:center;margin:-4px 0}
+.gl-kreis-pfeile{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gl-kp{position:absolute;transform:translate(-50%,-50%);z-index:1}
+.gl-kreis .gl-glied{width:calc(var(--kg)*.32);height:calc(var(--kg)*.32)}.gl-kreis .gl-glied .gl-bild{width:calc(var(--kg)*.13);height:calc(var(--kg)*.13)}
+.gl-kreis.n4 .p0{left:50%;top:15%}.gl-kreis.n4 .p1{left:85%;top:50%}.gl-kreis.n4 .p2{left:50%;top:85%}.gl-kreis.n4 .p3{left:15%;top:50%}
+.gl-kreis.n3 .p0{left:50%;top:15%}.gl-kreis.n3 .p1{left:80%;top:68%}.gl-kreis.n3 .p2{left:20%;top:68%}
+.gl-kreis.n5 .p0{left:50%;top:13%}.gl-kreis.n5 .p1{left:84%;top:38%}.gl-kreis.n5 .p2{left:71%;top:80%}.gl-kreis.n5 .p3{left:29%;top:80%}.gl-kreis.n5 .p4{left:16%;top:38%}
+.gl-rueck{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 .95rem/1.1 Fredoka,sans-serif;background:#fff;border:2px solid var(--gl-tinte);border-radius:12px;padding:4px 10px;text-align:center;max-width:34%}
+/* 5 Fälle */
+.gl-fall{flex:1;min-height:0;display:flex;align-items:center;gap:24px}
+.gl-fall-bild{flex:none;display:flex;gap:6px;align-items:center;justify-content:center;background:#fff;border:3px solid var(--gl-tinte);border-radius:22px;padding:14px;box-shadow:0 6px 0 -1px var(--gl-tinte)}
+.gl-fall-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.gl-wahl{display:flex;flex-direction:column;gap:10px}
+.gl-w{text-align:left;border:3px solid var(--gl-tinte);background:#fff;border-radius:16px;padding:12px 18px;font:600 1.15rem/1.25 Fredoka,sans-serif;color:var(--gl-tinte);cursor:pointer;box-shadow:0 5px 0 -1px var(--gl-tinte);min-height:56px}
+.gl-w.ok{background:var(--gl-gruen-hell);border-color:var(--gl-gruen);box-shadow:0 5px 0 -1px var(--gl-gruen);color:#127a43}
+.gl-w.no{background:var(--gl-rot-hell);border-color:#f3b2ad;color:#a3251c;box-shadow:none;opacity:.8}
+/* 6 Stimmt */
+.gl-stimmt{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.gl-stimmt .frage{font-size:1.5rem;max-width:760px}
+.gl-jn{display:flex;gap:18px}
+.gl-ja,.gl-nein{display:inline-flex;align-items:center;gap:10px;border:3px solid var(--gl-tinte);border-radius:18px;padding:12px 30px;font:400 1.4rem "Lilita One",sans-serif;cursor:pointer;color:#fff;min-width:190px;justify-content:center;min-height:64px}
+.gl-ja{background:var(--gl-gruen);box-shadow:0 6px 0 -1px #127a43}.gl-nein{background:var(--gl-rot);box-shadow:0 6px 0 -1px #a3251c}
+.gl-ja.ok,.gl-nein.ok{outline:4px solid #ffb020}
+/* 7 Salat */
+.gl-salat{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.gl-wortzeile{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gl-bz{width:50px;height:58px;border-radius:12px;border:3px dashed #8a93a8;background:#fff;font:400 2rem/52px "Lilita One",sans-serif;text-align:center}
+.gl-bz.voll{border:3px solid var(--gl-gruen);background:var(--gl-gruen-hell);color:#127a43}
+.gl-buchst{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gl-b{width:60px;height:64px;border-radius:14px;border:3px solid var(--gl-tinte);background:#ffd23f;font:400 2rem "Lilita One",sans-serif;color:var(--gl-tinte);box-shadow:0 5px 0 -1px var(--gl-tinte);cursor:pointer}
+.gl-b.weg{visibility:hidden}
+/* 8 Suchbild */
+.gl-such{flex:1;min-height:0;display:flex;gap:18px;align-items:stretch}
+.gl-such-bild{flex:1;min-width:0;background:#9ad16b;border:3px solid var(--gl-tinte);border-radius:20px;overflow:hidden;display:flex}
+.gl-such-bild svg{width:100%;height:100%}
+.gl-such-bild [data-s]{cursor:pointer}
+.gl-such-bild [data-s].gefunden .ring{display:block}
+.gl-such-bild .ring{display:none;fill:none;stroke:#e8463c;stroke-width:5;stroke-dasharray:8 5}
+.gl-such-r{flex:none;width:210px;display:flex;flex-direction:column;gap:8px}
+.gl-such-r .eyebrow{margin:0;font:700 1rem Fredoka,sans-serif}
+.gl-such-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gl-such-liste li{border:3px dashed #8a93a8;border-radius:14px;padding:10px 12px;font:600 1.05rem/1.2 Fredoka,sans-serif;background:#fff;color:#9aa3b5;text-align:center}
+.gl-such-liste li.da{border:3px solid var(--gl-rot);background:var(--gl-rot-hell);color:#a3251c}
+/* 9 Karte */
+.gl-kartenspiel{flex:1;min-height:0;display:flex;gap:20px;align-items:stretch}
+.gl-landkarte{flex:none;height:100%;width:calc((var(--feld) - 120px)*.78);background:#e6f4ff;border:3px solid var(--gl-tinte);border-radius:20px;padding:8px;display:flex;align-items:center;justify-content:center;max-width:56%}
+.gl-karte-svg{width:100%;height:100%}
+.gl-zone{cursor:pointer;transition:filter .15s}.gl-zone:hover{filter:brightness(1.08)}.gl-zone.aus{cursor:default}
+.gl-kname{font:700 15px Fredoka,sans-serif;fill:var(--gl-tinte);paint-order:stroke;stroke:#fff;stroke-width:4px;pointer-events:none}
+.gl-kname.klein{font-size:12px}.gl-kname.meer{fill:#2f6fd6}
+.gl-karte-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.gl-pk{display:flex;gap:12px;align-items:flex-start;background:#fff8e8;border:3px solid var(--gl-tinte);border-radius:16px;padding:14px;transform:rotate(-1.5deg);box-shadow:0 6px 0 -1px var(--gl-tinte)}
+.gl-pk .frage{font-style:italic}
+/* 10 Ordnen */
+.gl-ordnen{flex:1;min-height:0;display:flex;gap:14px}
+.gl-skala{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 .95rem Fredoka,sans-serif;width:64px;text-align:center}
+.gl-skala i{flex:1;width:8px;border-radius:4px;background:linear-gradient(#8a93a8,#4a8fe6)}
+.gl-oliste{flex:1;min-width:0;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.gl-ok{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--gl-tinte);border-radius:16px;padding:6px 14px;font:600 1.15rem/1.2 Fredoka,sans-serif;box-shadow:0 4px 0 -1px var(--gl-tinte);min-height:42px;padding:3px 12px;font-size:1.05rem}
+.gl-ok span{flex:1}.gl-ok em{font:700 1rem Fredoka,sans-serif;font-style:normal;color:#127a43}
+.gl-ok.fest{border-color:var(--gl-gruen);background:var(--gl-gruen-hell);cursor:default}
+.gl-griff{flex:none!important;width:22px;height:18px;background:repeating-linear-gradient(#9aa3b5 0 3px,transparent 3px 7px)}
+.gl-pruef{align-self:center;flex:none;line-height:1.2}
+/* 11 Paare */
+.gl-paare{flex:1;min-height:0;display:flex;gap:40px;align-items:center}
+.gl-pl,.gl-pr{flex:1;display:flex;flex-direction:column;gap:10px}
+.gl-p{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--gl-tinte);border-radius:16px;padding:8px 14px;font:600 1.1rem/1.2 Fredoka,sans-serif;box-shadow:0 4px 0 -1px var(--gl-tinte);min-height:58px}
+.gl-p.fest{background:color-mix(in srgb,var(--f) 22%,#fff);border-color:var(--f);box-shadow:0 4px 0 -1px var(--f);cursor:default}
+/* Dunkelmodus: Feld bleibt hell (Bilder), Rahmen heller */
+@media (prefers-color-scheme:dark){.gl-feld{border-color:#8f97c9;box-shadow:0 8px 0 -2px #4b5287}}
+/* iPad hoch und schmale Fenster */
+@media (max-width:900px){
+  .gl-innen{padding:10px 12px 12px}
+  .gl-merke{grid-template-columns:repeat(2,minmax(0,1fr))}.gl-mk{height:auto;min-height:150px}
+  .gl-fall{flex-direction:column;gap:12px}.gl-fall-bild{padding:8px}
+  .gl-kartenspiel{flex-direction:column}.gl-landkarte{height:auto;flex:1;min-height:0;max-width:none;width:auto}
+  .gl-such{flex-direction:column}.gl-such-r{width:auto}.gl-such-liste{flex-direction:row}.gl-such-liste li{flex:1}
+  .gl-glied{width:104px;height:104px}.gl-reihe{gap:2px}.gl-pfeil{width:20px}.gl-pfeil svg{width:20px}
+  .gl-paare{gap:16px}
+}
+@media (orientation:portrait) and (min-width:700px){:root{--feld:clamp(560px,calc(100vh - 330px),820px)}}
+.gl-plan{display:inline-flex;gap:10px;align-items:flex-end}.gl-plan>span{display:flex;flex-direction:column;align-items:center;font:600 .75rem Fredoka,sans-serif;color:#5b6283}
+.gl-w .gl-plan{vertical-align:middle}
+.gl-w:has(.gl-plan){padding:8px 18px}.gl-plan .gl-bild{width:46px;height:46px}
+.gl-kreis-zeile{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:40px}
+.gl-kacheln.senk{flex-direction:column;align-items:stretch;min-width:220px}
+@media (max-width:900px){.gl-kreis-zeile{flex-direction:column;gap:10px}.gl-kacheln.senk{flex-direction:row;flex-wrap:wrap;min-width:0}}
+.gl-such-bild{background:linear-gradient(#dff1ff 45%,#9ad16b 45%)}
+.gl-ok .gl-bild{width:34px;height:34px}
+@media (max-width:900px){.gl-landkarte{width:auto}}
