@@ -221,3 +221,13 @@ revoke all on gl_klassen, gl_kinder, gl_staende, gl_freigaben, gl_stundenplan, g
 revoke execute on function gl_unterricht_schreiben(text,jsonb), gl_abschluss_merken() from public, anon, authenticated;
 revoke execute on function gl_klasse_anlegen(text,text,date,jsonb), gl_klasse_unterricht(text,jsonb) from public, anon;
 grant execute on function gl_klasse_anlegen(text,text,date,jsonb), gl_klasse_unterricht(text,jsonb) to authenticated;
+
+-- ---------- Start: Klassen 6D/6E mit Halbgruppen (Pilot ab 14.12.2026) ----------
+insert into gl_klassen(klasse,lehrkraft,modus,start)
+  select k, (select user_id from lehrkraefte limit 1), 'woche', date '2026-12-14' from unnest(array['6D','6E']) k
+  on conflict (klasse) do nothing;
+select gl_unterricht_schreiben('6D','[{"tag":4,"von":"10:20","min":60,"gruppe":1},{"tag":5,"von":"11:25","min":60,"gruppe":1},
+  {"tag":2,"von":"11:25","min":60,"gruppe":2},{"tag":4,"von":"11:25","min":60,"gruppe":2}]'::jsonb);
+select gl_unterricht_schreiben('6E','[{"tag":1,"von":"13:40","min":60,"gruppe":1},{"tag":2,"von":"08:00","min":60,"gruppe":1},
+  {"tag":1,"von":"10:20","min":60,"gruppe":2},{"tag":2,"von":"09:05","min":60,"gruppe":2}]'::jsonb);
+select klasse, start, (select count(*) from gl_stundenplan s where s.klasse=k.klasse) as stunden from gl_klassen k;
