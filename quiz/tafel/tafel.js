@@ -21,7 +21,7 @@ $q("#knopfVoll").innerHTML=QZ_IC.voll+"<span>Vollbild</span>";
 $q("#knopfVoll").onclick=()=>{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{})).call(e)}};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$q("#knopfVoll").classList.add("versteckt");
 function zeige(html,klasse=""){T.ansicht=klasse;tafel.className="ansicht-"+klasse;tafel.innerHTML=html;document.body.classList.toggle("nacht",klasse==="ende")}
-function kopf(){const k=$q("#kopfCode");if(T.code){k.classList.remove("versteckt");k.innerHTML=`Code <b>${T.code.slice(0,3)} ${T.code.slice(3)}</b>`}else k.classList.add("versteckt");
+function kopf(){const k=$q("#kopfCode");if(T.code){k.classList.remove("versteckt");k.innerHTML=`<span>Code</span> <b>${T.code.slice(0,3)} ${T.code.slice(3)}</b>`}else k.classList.add("versteckt");
   $q("#kopfTitel").textContent=T.set?T.set.titel:""}
 function speichern(){if(!T.code){localStorage.removeItem("quiz-tafel");return}
   localStorage.setItem("quiz-tafel",JSON.stringify({code:T.code,key:T.key,i:T.i,zeit:T.zeit,set:T.set,zeitpunkt:Date.now()}))}
