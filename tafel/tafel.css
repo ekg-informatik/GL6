@@ -183,7 +183,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 @media (max-width:900px){.t-zeitwahl{display:none}.t-lobby{grid-template-columns:1fr 1fr}}
 
 /* Schmale Bildschirme hochkant (Handy, iPad hochkant): alles untereinander, Seite darf scrollen */
-@media (max-width:760px){
+@media (max-width:760px),(orientation:portrait){
   body{height:auto;min-height:100dvh;overflow-y:auto}
   #tafel{flex:none}
   #tafel>section{height:auto;min-height:calc(100dvh - 80px)}
@@ -204,7 +204,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}
   .t-set-text h3{font-size:1.15rem}
   .t-weiter{flex-wrap:wrap}
   .t-lobby{grid-template-columns:1fr;gap:14px}
-  .t-qr-bild{width:min(100%,72vw)}
+  .t-qr-bild{width:min(100%,72vw,46vh)}
   .t-code b{font-size:2.2rem;padding:2px 10px}
   .t-warte{min-height:300px}
   .t-warte-kopf h2{font-size:1.5rem}
