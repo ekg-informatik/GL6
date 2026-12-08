@@ -1,7 +1,18 @@
-# Klassen-Quiz · EKG
+# GL 6 – Gesellschaftslehre Klasse 6 auf dem iPad
 
-- **Klassen-Quiz** (für alle Fächer): Tafel `ekg-informatik.github.io/quiz/tafel/`, Kinder scannen den QR-Code (`…/quiz/?c=CODE`).
-  Fragenrunden liegen in `fragen/` (eine Datei pro Quiz, Name in `fragen/liste.js` eintragen).
-  Datenbank: Supabase-Tabellen `quiz_*` (siehe `datenbank.sql`), es werden nur Spitznamen gespeichert.
+Stationen für GL in 6D und 6E (EKG Homberg). Nur Tippen und Ziehen, kein Stift, wenig Text.
+Aufbau wie Informatik 5/7 (Design „Spielwelt“, Anmeldung mit Tier, Lehreransicht).
 
-Schriften: Lilita One und Fredoka (SIL Open Font License, siehe `fonts/`). QR-Code: qrcode-generator von Kazuhiko Arase (MIT).
+- Kinder: https://ekg-informatik.github.io/GL6/
+- Lehrkraft: https://ekg-informatik.github.io/GL6/lehrer/
+- Vorschau aller Stationen: …/GL6/#v
+
+## Bauen
+`python3 build.py` baut `index.html` und `lehrer/index.html` aus `src/`. Beides committen. Bei Änderungen an `sw.js` den Cache-Namen hochzählen.
+
+- Spiel-Bausteine: `src/stationen/00-gl-spiele.js` (Merkkarten, Sortieren, Lücken, Kette/Kreislauf, Fälle, Blitzrunde, Buchstaben-Salat, Suchbild, Deutschland-Karte, Ordnen, Paare)
+- Gezeichnete Bilder: `src/stationen/00-gl-bilder.js` (keine Emojis)
+- Stationen: `src/stationen/NN-name.js`, Aussehen: `src/gl.css`
+
+## Datenbank
+Gleiche Supabase wie Info5/Info7, aber eigene Tabellen und Funktionen mit Vorsilbe `gl_` (siehe `supabase/`). Geteilt sind nur der Lehrkraft-Login und die Ferien.
