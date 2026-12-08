@@ -22,6 +22,7 @@ function beitreten(meldung){clearInterval(K.poll);K.s=null;K.schl="";
       <small>Denk dir einen Spitznamen aus. Dein echter Name ist nicht nötig.</small></label>
     <div class="k-feld"><span>Deine Figur</span><div class="k-figuren" id="figuren">${QZ_FIGUREN.map(f=>`<button type="button" data-f="${f}" class="${f===K.figur?"an":""}" aria-label="${f}">${qFigur(f,52)}</button>`).join("")}</div></div>
     <button class="q-knopf gross k-los" id="los">Mitspielen</button>
+    ${codeFest?"":`<a class="k-tafel" href="tafel/">Lehrkraft? Hier das Quiz an der Tafel starten</a>`}
   </section>`;
   const n=$q("#name");
   $q("#figuren").onclick=e=>{const b=e.target.closest("button");if(!b)return;K.figur=b.dataset.f;$q("#figuren").querySelectorAll("button").forEach(x=>x.classList.toggle("an",x===b))};

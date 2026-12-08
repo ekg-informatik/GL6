@@ -3,7 +3,7 @@
    Die Tafel kennt die richtigen Antworten; die Datenbank bekommt die richtige Antwort erst beim Auflösen. */
 const SETS=[];
 function quizSet(s){SETS.push(s)}
-const T={set:null,fragen:[],i:0,code:null,key:null,zeit:20,b:null,ende:0,poll:null,auf:false,raus:null,ansicht:"",tick:-1,warte:null};
+const T={bots:[],set:null,fragen:[],i:0,code:null,key:null,zeit:20,b:null,ende:0,poll:null,auf:false,raus:null,ansicht:"",tick:-1,warte:null};
 const KIND_URL=new URL("../",location.href).href.replace(/\/$/,"/");
 const KURZ_URL=KIND_URL.replace(/^https?:\/\//,"").replace(/\/$/,"");
 const tafel=$q("#tafel");
@@ -24,7 +24,7 @@ function zeige(html,klasse=""){T.ansicht=klasse;tafel.className="ansicht-"+klass
 function kopf(){const k=$q("#kopfCode");if(T.code){k.classList.remove("versteckt");k.innerHTML=`<span>Code</span> <b>${T.code.slice(0,3)} ${T.code.slice(3)}</b>`}else k.classList.add("versteckt");
   $q("#kopfTitel").textContent=T.set?T.set.titel:""}
 function speichern(){if(!T.code){localStorage.removeItem("quiz-tafel");return}
-  localStorage.setItem("quiz-tafel",JSON.stringify({code:T.code,key:T.key,i:T.i,zeit:T.zeit,set:T.set,zeitpunkt:Date.now()}))}
+  localStorage.setItem("quiz-tafel",JSON.stringify({bots:T.bots,code:T.code,key:T.key,i:T.i,zeit:T.zeit,set:T.set,zeitpunkt:Date.now()}))}
 
 /* ---------- Eigene Quizze (nur auf diesem Gerät) ---------- */
 const eigene=()=>{try{return JSON.parse(localStorage.getItem("quiz-eigene")||"[]")}catch(e){return[]}};
@@ -80,9 +80,9 @@ function fragenVorbereiten(s){return s.fragen.map(q=>{if(!q.mischen)return q;con
 async function starten(s){Ton.wecken();Ton.plopp();
   zeige(`<div class="t-laden"><div class="t-spinner"></div><p>Raum wird vorbereitet …</p></div>`,"laden");
   try{const r=await qzRpc("quiz_neu",{p_titel:s.titel,p_n:s.fragen.length});
-    T.set={...s,fragen:fragenVorbereiten(s)};T.fragen=T.set.fragen;T.code=r.code;T.key=r.schluessel;T.i=0;speichern();kopf();lobby()}
+    T.set={...s,fragen:fragenVorbereiten(s)};T.fragen=T.set.fragen;T.code=r.code;T.key=r.schluessel;T.i=0;T.bots=[];speichern();kopf();lobby()}
   catch(e){fehler("Der Raum konnte nicht angelegt werden. Ist das Internet da?",()=>auswahl())}}
-function fortsetzen(a){T.set=a.set;T.fragen=a.set.fragen;T.code=a.code;T.key=a.key;T.i=a.i;T.zeit=a.zeit||20;kopf();
+function fortsetzen(a){T.bots=a.bots||[];T.set=a.set;T.fragen=a.set.fragen;T.code=a.code;T.key=a.key;T.i=a.i;T.zeit=a.zeit||20;kopf();
   qzRpc("quiz_board",{p_code:T.code,p_key:T.key}).then(b=>{if(b.fehlt){localStorage.removeItem("quiz-tafel");auswahl();return}T.b=b;
     if(b.phase==="warten")lobby();else if(b.phase==="ende")ende();else if(b.phase==="intro"||b.phase==="frage")ankuendigen();else rangliste(true)}).catch(()=>fehler("Keine Verbindung.",()=>auswahl()))}
 function fehler(t,zurueck){zeige(`<div class="t-laden q-karte t-fehler"><h2>Hoppla</h2><p>${qEsc(t)}</p><button class="q-knopf" id="fz">Zurück</button></div>`,"laden");$q("#fz").onclick=zurueck}
@@ -103,13 +103,22 @@ function lobby(){const url=KIND_URL+"?c="+T.code;
     <div class="t-qr q-karte"><p class="q-eyebrow">Mitspielen</p><h2>Scanne den Code mit der Kamera</h2>
       <div class="t-qr-bild">${qrSvg(url)}</div>
       <p class="t-qr-oder">oder öffne <b>${qEsc(KURZ_URL)}</b></p>
-      <div class="t-code"><span>Code</span><b>${T.code.slice(0,3)}</b><b>${T.code.slice(3)}</b></div></div>
+      <div class="t-code"><span>Code</span><b>${T.code.slice(0,3)}</b><b>${T.code.slice(3)}</b></div>
+      <div class="t-probe"><button class="q-pille" id="demo">${QZ_IC.person}Test-Spieler dazuholen</button><a class="q-pille" href="${qEsc(url)}" target="_blank" rel="noopener">${QZ_IC.pfeil}Selbst als Kind mitspielen</a></div></div>
     <div class="t-warte q-karte"><div class="t-warte-kopf"><h2>Wer spielt mit?</h2><span class="q-pille">${QZ_IC.person}<b id="anz">0</b></span></div>
       <div class="t-spieler" id="spieler"></div>
       <div class="t-warte-fuss"><span class="t-tipp">Tippe auf einen Spitznamen, um ihn zu entfernen.</span><button class="q-knopf gross" id="los" disabled>Los geht's ${QZ_IC.pfeil}</button></div></div>
   </section>`,"lobby");
   T.bekannt=new Set();lobbyListe();pollStarten();Ton.musik("warten");
-  $q("#los").onclick=()=>{T.i=0;ankuendigen()}}
+  $q("#los").onclick=()=>{T.i=0;ankuendigen()};$q("#demo").onclick=demoStarten;if(T.bots.length)$q("#demo").disabled=true}
+/* Zum Ausprobieren ohne Klasse: sechs Test-Spieler treten bei und antworten von selbst (meist richtig, unterschiedlich schnell) */
+const BOTS=[["Test-Komet","Adler"],["Test-Blitz","Tiger"],["Test-Wirbel","Otter"],["Test-Funke","Pinguin"],["Test-Sturm","Wolf"],["Test-Pixel","Panda"]];
+async function demoStarten(){const b=$q("#demo");b.disabled=true;
+  for(const [n,f] of BOTS){try{const r=await qzRpc("quiz_beitreten",{p_code:T.code,p_name:n,p_figur:f});if(r.id)T.bots.push(r.id)}catch(e){}abfragen();await new Promise(r=>setTimeout(r,450))}
+  speichern()}
+function botsAntworten(q,zeit){const nr=T.i;T.bots.forEach(id=>{const ok=Math.random()<.7,falsch=q.a.map((_,k)=>k).filter(k=>k!==q.r);
+  const w=ok?q.r:falsch[Math.floor(Math.random()*falsch.length)],d=1200+Math.random()*zeit*600;
+  setTimeout(()=>{if(T.ansicht==="frage"&&!T.auf&&T.i===nr)qzRpc("quiz_antworten",{p_code:T.code,p_id:id,p_nr:nr,p_wahl:w}).catch(()=>{})},d)})}
 function lobbyListe(){const l=(T.b&&T.b.spieler)||[],box=$q("#spieler");if(!box)return;
   $q("#anz").textContent=l.length;$q("#los").disabled=!l.length;
   if(!l.length){box.innerHTML=`<div class="t-leer"><div class="t-leer-fig">${qFigur("Eule",120)}</div><p>Warte auf die ersten Mitspieler <span class="t-punkte"><i></i><i></i><i></i></span></p></div>`;T.bekannt=new Set();return}
@@ -150,6 +159,7 @@ async function frage(){const q=T.fragen[T.i],zeit=q.zeit||T.zeit;T.auf=false;T.t
   T.ende=performance.now()+zeit*1000;Ton.musik("frage");
   try{const b=await qzRpc("quiz_steuer",{p_code:T.code,p_key:T.key,p_phase:"frage",p_nr:T.i,p_frage:nurFrage(q),p_dauer:zeit});T.b=b;
     if(b.rest_ms!=null)T.ende=performance.now()+b.rest_ms}catch(e){}
+  botsAntworten(q,zeit);
   pollStarten();requestAnimationFrame(uhr)}
 function uhr(){if(T.ansicht!=="frage"||T.auf)return;const q=T.fragen[T.i],zeit=(q.zeit||T.zeit)*1000,rest=Math.max(0,T.ende-performance.now());
   const r=$q("#ring");if(r){r.style.strokeDashoffset=ringLaenge*(1-rest/zeit);r.classList.toggle("knapp",rest<5500)}
